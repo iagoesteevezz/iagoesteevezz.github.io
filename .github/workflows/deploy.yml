@@ -4,8 +4,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  repository_dispatch:
-    types: [rocketdle-updated]
 
 permissions:
   contents: read
@@ -28,24 +26,8 @@ jobs:
           cache: npm
 
       - run: npm ci
+
       - run: npm run build
-
-      - name: Checkout Rocketdle
-        uses: actions/checkout@v4
-        with:
-          repository: iagoesteevezz/rocketdle
-          path: rocketdle
-
-      - name: Build Rocketdle
-        working-directory: rocketdle
-        run: |
-          npm ci
-          npm run build
-
-      - name: Add Rocketdle to the site at /rocketdle/
-        run: |
-          mkdir -p dist/rocketdle
-          cp -r rocketdle/dist/. dist/rocketdle/
 
       - uses: actions/upload-pages-artifact@v3
         with:
