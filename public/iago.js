@@ -39,6 +39,37 @@
    document.addEventListener('DOMContentLoaded', tick);
 })();
 
+/* End of the page: flag <main> so the menu button turns blue (see .at-end in iago.css).
+   Locomotive moves the page with transforms, so this watches a marker at the footer's
+   bottom edge instead of listening to scroll. Barba swaps the footer: look for it again. */
+(function () {
+   if (!('IntersectionObserver' in window)) return;
+
+   var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+         var main = entry.target.closest('main');
+         if (main) main.classList.toggle('at-end', entry.isIntersecting);
+      });
+   }, { rootMargin: '0px 0px 80px 0px' });
+
+   function mark() {
+      document.querySelectorAll('main .footer-wrap, main .footer-contact').forEach(function (footer) {
+         if (footer.querySelector('.page-end')) return;
+         var end = document.createElement('div');
+         end.className = 'page-end';
+         end.setAttribute('aria-hidden', 'true');
+         end.style.cssText = 'position:absolute;left:0;bottom:0;width:1px;height:1px;pointer-events:none';
+         footer.appendChild(end);
+         observer.observe(end);
+      });
+   }
+
+   document.addEventListener('DOMContentLoaded', function () {
+      mark();
+      new MutationObserver(mark).observe(document.body, { childList: true, subtree: true });
+   });
+})();
+
 /* Contact form → Web3Forms. Delegated on document because Barba swaps the page. */
 (function () {
    var RESET_DELAY = 4000;
