@@ -977,7 +977,10 @@ function initCookieViews() {
 function initScrolltriggerNav() {
     
   ScrollTrigger.create({
-    start: 'top -30%',
+    // Fixed distances: 'top -30%' is measured from <body>, which Locomotive never scrolls, so a
+    // resize added the current scroll to it and the menu button vanished.
+    start: () => window.innerHeight * 0.3,
+    end: 999999,
     onUpdate: self => {
       $("main").addClass('scrolled');
     },
