@@ -32,7 +32,8 @@
          span.parentNode.replaceChild(clone, span);
          span = clone;
       }
-      span.textContent = formatter.format(new Date());
+      var time = formatter.format(new Date());
+      if (span.textContent !== time) span.textContent = time;
    }
 
    setInterval(tick, 500);
@@ -67,6 +68,68 @@
    document.addEventListener('DOMContentLoaded', function () {
       mark();
       new MutationObserver(mark).observe(document.body, { childList: true, subtree: true });
+   });
+})();
+
+/* Globe. The template animates the width of three circles, which makes the browser lay out and
+   repaint the page on every frame, even with the globe out of view. Same drawing on a canvas:
+   no layout, and it stops when nobody can see it. Without JS the CSS version still works. */
+(function () {
+   if (!('IntersectionObserver' in window) || !('ResizeObserver' in window)) return;
+   var TURN = 2700; // ms a meridian takes to cross the globe
+   var MERIDIANS = 3;
+
+   function setup(wrap) {
+      var canvas = document.createElement('canvas');
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      var visible = false;
+      var running = false;
+      canvas.className = 'globe-canvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      wrap.appendChild(canvas);
+      wrap.classList.add('has-canvas');
+
+      function draw(now) {
+         var size = canvas.width;
+         var r = size / 2;
+         ctx.clearRect(0, 0, size, size);
+         ctx.strokeStyle = '#fff';
+         ctx.lineWidth = size * 0.042;
+         for (var i = 0; i < MERIDIANS; i++) {
+            var x = ((now / TURN + i / MERIDIANS) % 1) * 2 - 1; // -1 left edge, 1 right edge
+            ctx.beginPath();
+            ctx.ellipse(r, r, Math.abs(x) * r, r, 0, -Math.PI / 2, Math.PI / 2, x < 0);
+            ctx.stroke();
+         }
+      }
+
+      function frame(now) {
+         if (!visible || !canvas.isConnected) { running = false; return; }
+         draw(now);
+         requestAnimationFrame(frame);
+      }
+
+      new ResizeObserver(function () {
+         var size = Math.round(wrap.offsetWidth * Math.min(window.devicePixelRatio || 1, 2));
+         if (!size || size === canvas.width) return;
+         canvas.width = canvas.height = size;
+         draw(0);
+      }).observe(wrap);
+
+      new IntersectionObserver(function (entries) {
+         visible = entries[entries.length - 1].isIntersecting;
+         if (!visible || running || window.iagoReducedMotion()) return;
+         running = true;
+         requestAnimationFrame(frame);
+      }).observe(wrap);
+   }
+
+   function scan() { document.querySelectorAll('.globe-wrap:not(.has-canvas)').forEach(setup); }
+
+   document.addEventListener('DOMContentLoaded', function () {
+      scan();
+      new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
    });
 })();
 

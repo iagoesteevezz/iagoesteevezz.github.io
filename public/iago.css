@@ -363,6 +363,23 @@ main.at-end .btn-hamburger {
    45% { transform: scale(1.18); }
 }
 
+/* Globe drawn on a canvas (see iago.js) instead of animating widths */
+.globe-wrap.has-canvas .circle {
+   display: none;
+}
+
+.globe-canvas {
+   position: absolute;
+   inset: 0;
+   width: 100%;
+   height: 100%;
+}
+
+/* This colour cycle only shows on hover: don't repaint it the rest of the time */
+.digital-ball:not(:hover) .overlay {
+   animation-play-state: paused;
+}
+
 /* Reduced motion: stop the template's endless CSS loops (globe, spinner) and shorten transitions */
 @media (prefers-reduced-motion: reduce) {
    *, *::before, *::after {
